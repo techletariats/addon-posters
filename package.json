@@ -1,13 +1,13 @@
 {
-  "name": "addon-media",
+  "name": "addon-posters",
   "version": "0.0.0",
-  "description": "A addon for creating printable media",
+  "description": "A Storybook addon for creating printable posters.",
   "keywords": [
     "storybook-addon"
   ],
   "repository": {
     "type": "git",
-    "url": "https://a.com"
+    "url": "https://github.com/techletariats/addon-posters"
   },
   "license": "MIT",
   "author": "Clayton Cook <me@claytonleonardcook.com>",

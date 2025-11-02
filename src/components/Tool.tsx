@@ -1,34 +1,37 @@
-import React, { memo, useCallback, useEffect } from 'react';
-import { useGlobals, type API } from 'storybook/manager-api';
+import React, { memo } from 'react';
+import { type API } from 'storybook/manager-api';
 import { IconButton } from 'storybook/internal/components';
-import { ADDON_ID, KEY, TOOL_ID } from '../constants';
-import { LightningIcon } from '@storybook/icons';
+import { TOOL_ID } from '../constants';
+import { DownloadIcon } from '@storybook/icons';
+import domtoimage from 'dom-to-image';
 
 export const Tool = memo(function MyAddonSelector({ api }: { api: API }) {
-  const [globals, updateGlobals, storyGlobals] = useGlobals();
+  function handleDownloadClick() {
+    const iframe = document.querySelector<HTMLIFrameElement>('iframe#storybook-preview-iframe');
 
-  const isLocked = KEY in storyGlobals;
-  const isActive = !!globals[KEY];
+    if (!iframe) return;
 
-  const toggle = useCallback(() => {
-    updateGlobals({
-      [KEY]: !isActive,
-    });
-  }, [isActive]);
+    const story = iframe.contentDocument?.querySelector<HTMLDivElement>('div#storybook-root > svg');
 
-  useEffect(() => {
-    api.setAddonShortcut(ADDON_ID, {
-      label: 'Toggle Measure [O]',
-      defaultShortcut: ['O'],
-      actionName: 'outline',
-      showInMenu: false,
-      action: toggle,
-    });
-  }, [toggle, api]);
+    if (!story) return;
+
+    domtoimage
+      .toPng(story)
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = 'screenshot.svg';
+        link.href = dataUrl;
+        link.click();
+
+      })
+      .catch((error) => {
+        console.error('oops, something went wrong!', error);
+      });
+  }
 
   return (
-    <IconButton key={TOOL_ID} active={isActive} disabled={isLocked} title="Enable my addon" onClick={toggle}>
-      <LightningIcon />
+    <IconButton key={TOOL_ID} title="Download as Image" onClick={handleDownloadClick}>
+      <DownloadIcon />
     </IconButton>
   );
 });
